@@ -767,37 +767,16 @@ navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
         e.preventDefault();
         const targetId = link.getAttribute('data-target');
+        // Hide the old view immediately. With reduced motion there is no
+        // transitionend event, so it must not control document layout.
         views.forEach(view => {
-            if (view.id === targetId) {
-                view.classList.remove('hidden', 'view-exit');
-                view.classList.add('view-enter');
-                view.classList.remove('view-active');
-                if(targetId === 'node-map-view') {
-                    view.classList.add('flex');
-                    view.classList.remove('block');
-                } else {
-                    view.classList.add('block');
-                    view.classList.remove('flex');
-                }
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        view.classList.remove('view-enter');
-                        view.classList.add('view-active');
-                        if(targetId === 'node-map-view') {
-                            map.invalidateSize();
-                        }
-                    });
-                });
-            } else if (!view.classList.contains('hidden')) {
-                view.classList.add('view-exit');
-                view.classList.remove('view-active');
-                view.addEventListener('transitionend', function onExit() {
-                    view.removeEventListener('transitionend', onExit);
-                    view.classList.add('hidden');
-                    view.classList.remove('block', 'flex', 'view-exit');
-                }, { once: true });
-            }
+            const active = view.id === targetId;
+            view.classList.remove('view-enter', 'view-exit', 'view-active', 'block', 'flex');
+            view.classList.toggle('hidden', !active);
+            if (active) view.classList.add(targetId === 'node-map-view' ? 'flex' : 'block', 'view-active');
         });
+        if (targetId === 'node-map-view') requestAnimationFrame(() => map.invalidateSize());
+        if (targetId === 'settings-view') loadThresholdsForSettings();
 
         navLinks.forEach(nav => {
             nav.classList.remove('text-white');
