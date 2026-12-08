@@ -5,3 +5,9 @@ Firmware/*/*/build/
 
 # Bỏ qua các file cấu hình cũ
 sdkconfig.old
+
+# Local authoring, preview and ESP-IDF verification outputs
+/tmp/
+/sites/
+/.firebase/
+/firmware/build_single_danger/
